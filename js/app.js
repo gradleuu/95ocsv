@@ -68,7 +68,7 @@ const fields = [
   { name: "NewBlockAnimationOn", type: "select", options: ["", "0", "1"], category: "visual" },
   { name: "ShowButtonWhenPlayerIsNearEnough", type: "select", options: ["", "0", "1"], category: "interaction" },
   { name: "ShowButtonWhenPlayerIsNearEnoughDistance", type: "text", category: "interaction" },
-  { name: "BlockFadeInOutEffect", type: "select", options: ["", "0", "1"], category: "visual" },
+  { name: "BlockFadeInOutEffect", type: "text", category: "visual" },
   { name: "BlockEffectSpriteAnimationType", type: "text", category: "visual" },
   { name: "ShouldBlockUseAnimalAnimation", type: "select", options: ["", "0", "1"], category: "visual" },
   { name: "HidePlayerBlock", type: "select", options: ["", "0", "1"], category: "visual" },
@@ -238,36 +238,66 @@ document.getElementById('fieldFilter').addEventListener('input', function(e) {
   });
 });
 
-// Load example data
-function loadExample() {
-  const exampleData = "2471,2471,,6,98,1,,,0,,,,0-0,0-0,0,,,,,,,,,,,1,,,,,,,,,,,,,,,,4290848255,,,,,,,,,0,,,,6,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,6,,,,,1,,,,";
-  const values = exampleData.split(',');
+// Replace the existing loadExample function with this new implementation
+// This function now reads the string from the output textarea and populates the form fields
+function loadFromString() {
+  // Get the string from the output textarea
+  const inputString = document.getElementById('outputString').value.trim();
 
+  if (!inputString) {
+    alert('The output string is empty. Please enter a comma-separated string first.');
+    return;
+  }
+
+  // Split the string by commas
+  const values = inputString.split(',');
+
+  // Loop through each field and set the appropriate value
   fields.forEach((field, index) => {
+    // Only process if we have a value for this field
     if (index < values.length) {
+      const value = values[index];
+
       if (field.type === 'range') {
-        const range = values[index].split('-');
-        if (range.length === 2) {
-          document.getElementById(`${field.name}Min`).value = range[0];
-          document.getElementById(`${field.name}Max`).value = range[1];
+        // Handle range fields (with min-max format)
+        const rangeParts = value.split('-');
+        if (rangeParts.length === 2) {
+          document.getElementById(`${field.name}Min`).value = rangeParts[0];
+          document.getElementById(`${field.name}Max`).value = rangeParts[1];
+        } else {
+          // If not in min-max format, clear the fields
+          document.getElementById(`${field.name}Min`).value = '';
+          document.getElementById(`${field.name}Max`).value = '';
         }
       } else if (field.type === 'select') {
-        const select = document.getElementById(field.name);
-        const options = Array.from(select.options).map(opt => opt.value);
-        if (options.includes(values[index])) {
-          select.value = values[index];
+        // Handle select fields
+        const selectElement = document.getElementById(field.name);
+
+        // Find if the value exists in the options
+        const optionExists = Array.from(selectElement.options).some(option => option.value === value);
+
+        if (optionExists) {
+          selectElement.value = value;
+        } else {
+          // Default to first option if value not found
+          selectElement.selectedIndex = 0;
         }
       } else {
-        document.getElementById(field.name).value = values[index];
+        // Handle regular text fields
+        document.getElementById(field.name).value = value;
       }
     }
   });
-
-  document.getElementById('outputString').value = exampleData;
 }
 
-// Add event listener for example button
-document.getElementById('exampleBtn').addEventListener('click', loadExample);
+// Update the example button to use the new function
+document.getElementById('exampleBtn').addEventListener('click', loadFromString);
 
 // Show all fields by default
 document.getElementById('showAll').click();
+
+// Update exampleBtn text to reflect new functionality
+window.addEventListener('DOMContentLoaded', () => {
+  const exampleBtn = document.getElementById('exampleBtn');
+  exampleBtn.textContent = 'Load From String';
+});

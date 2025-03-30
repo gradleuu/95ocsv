@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>OCSV Generator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js"></script>
+</head>
+<body>
+<h1>OCSV String Generator</h1>
+
+<div class="toggle-container">
+  <button id="showAll">Show All Fields</button>
+  <button id="showBasic">Show Basic Fields (placeholders, TODO in future)</button>
+  <button id="clearAll">Clear All Fields</button>
+</div>
+
+<div class="filters">
+  <input id="fieldFilter" placeholder="Filter fields by name..." type="text">
+</div>
+
+<div class="container" id="fieldsContainer">
+</div>
+
+<div class="action-buttons">
+  <button id="generateBtn">Generate String</button>
+</div>
+
+<div class="output-container">
+  <h3>Generated String:</h3>
+  <textarea id="outputString" readonly></textarea>
+  <button id="copyBtn">Copy to Clipboard</button>
+  <p class="copy-message" id="copyMessage">Copied to clipboard!</p>
+</div>
+</body>
+</html>

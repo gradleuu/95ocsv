@@ -2,212 +2,103 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>OCSV Generator</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/header.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
+        rel="stylesheet">
+  <link href="css/modals.css" rel="stylesheet">
+
 </head>
 <body>
-<h1>OCSV String Generator</h1>
+<div class="header-container">
+  <header>
+    <svg fill="none" height="25" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M37.5824 0.0445988C43.2165 0.0445988 48.5512 -0.388027 53.5873 1.44159C58.6234 3.2391 63.0772 6.07982 66.9488 9.96374C70.8517 13.8477 73.9049 18.9192 76.1082 25.1784C78.343 31.4055 79.4761 38.9487 79.5076 47.8079C79.539 55.8967 78.5476 63.167 76.5331 69.6188C74.5501 76.0385 71.7016 81.5113 67.9875 86.0372C64.3048 90.563 59.8667 94.0297 54.6732 96.4371C49.5112 98.8124 43.7512 100 37.3931 100C30.2481 100 23.9687 98.6037 18.5549 95.8111C13.1411 93.0186 8.82893 89.2631 5.61841 84.5446C2.40789 79.8261 0.535087 74.578 0 68.8003H25.873C26.5025 71.7854 27.8874 73.9521 30.0278 75.3002C32.1681 76.6163 34.6232 77.2743 37.3931 77.2743C48.6029 77.2743 57.8032 61.9311 49.1025 54.51C32.8016 48.3079 10.4208 36.0564 10.3982 31.7714C10.3667 24.774 5.08805 20.4985 8.36152 15.2343C11.635 9.97015 11.5516 5.99957 17.3746 3.07861C23.1976 0.157647 29.9338 0.0445988 37.5824 0.0445988ZM37.7708 18.9192C35.1583 18.9192 32.8291 19.5291 30.7832 20.7488C28.7688 21.9686 27.1792 23.6216 26.0146 25.708C24.8815 27.7944 24.3307 30.1537 24.3622 32.7858C24.4205 37.6654 26.6613 42.2582 30.8304 44.8227C32.8449 46.0424 35.1583 46.6523 37.7708 46.6523C39.6908 46.6523 41.4692 46.3153 43.1059 45.6412C44.7427 44.935 46.1591 43.956 47.3552 42.7042C48.5827 41.4203 49.527 39.9437 50.188 38.2746C50.8804 36.5734 51.2109 34.7438 51.1794 32.7858C51.148 30.1537 50.5499 27.7944 49.3853 25.708C48.2207 23.6216 46.6312 21.9686 44.6168 20.7488C42.6023 19.5291 40.3203 18.9192 37.7708 18.9192Z"
+        fill="white"/>
+      <path
+        d="M37.2047 100C29.7764 100 24.315 98.4753 18.5549 95.8111C12.8263 93.1149 8.92335 89.2631 5.61841 84.5446C2.91283 79.778 1.23107 75.3002 0 68.8003L24.3626 68.6077C24.457 72.0101 25.7476 74.7224 28.2341 76.7447C30.7522 78.7669 33.7424 79.7779 37.2047 79.7779C39.8801 79.7779 42.2408 79.2002 44.2867 78.0446C46.3326 76.857 47.9379 75.1879 49.1025 73.0373C50.2671 70.8867 50.8336 68.383 50.8022 65.5262C50.8336 62.6374 50.2671 60.1337 49.1025 58.0152C47.9379 55.8646 46.3326 54.2115 44.2867 53.056C42.2408 51.8683 39.8801 51.2745 37.2047 51.2745C34.4348 51.2745 31.8696 51.9646 29.5089 53.3448C27.1797 54.693 25.4643 56.5707 24.3626 58.9781L5.09951 51.2745V0.0453053C5.09951 0.0453053 24.2201 0.000178686 43.1059 0.000178686C61.9918 0.000178686 70.0653 21.4229 70.0653 21.4229L10.3982 15.2336C19.1736 28.9908 27.3893 47.8868 36.875 48.3079C49.005 48.8464 62.3374 30.035 72.1899 48.193C74.8339 52.9757 76.1401 58.4967 76.1086 64.7559C76.1401 71.6249 71.2294 80.7088 67.9875 86.0372C64.6518 89.6514 60.4962 93.4198 54.6732 96.4371C47.7766 98.8199 45.0736 100 37.2047 100Z"
+        fill="white"/>
+    </svg>
+    <unselectable>ocsv95</unselectable>
 
-<div class="toggle-container">
-  <button id="showAll">Show All Fields</button>
-  <button id="showBasic">Show Basic Fields</button>
-  <button id="clearAll">Clear All Fields</button>
+    <headerMiscLinks>
+      <button id="clearAll">
+        <svg fill="none" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <g clip-path="url(#clip0_17_17310)">
+            <path
+              d="M16 16H18C18.55 16 19 16.45 19 17C19 17.55 18.55 18 18 18H16C15.45 18 15 17.55 15 17C15 16.45 15.45 16 16 16ZM16 8H21C21.55 8 22 8.45 22 9C22 9.55 21.55 10 21 10H16C15.45 10 15 9.55 15 9C15 8.45 15.45 8 16 8ZM16 12H20C20.55 12 21 12.45 21 13C21 13.55 20.55 14 20 14H16C15.45 14 15 13.55 15 13C15 12.45 15.45 12 16 12ZM3 18C3 19.1 3.9 20 5 20H11C12.1 20 13 19.1 13 18V8H3V18ZM13 5H11L10.29 4.29C10.11 4.11 9.85 4 9.59 4H6.41C6.15 4 5.89 4.11 5.71 4.29L5 5H3C2.45 5 2 5.45 2 6C2 6.55 2.45 7 3 7H13C13.55 7 14 6.55 14 6C14 5.45 13.55 5 13 5Z"/>
+          </g>
+        </svg>
+        Clear
+      </button>
+
+      <button id="copyBtn">
+        <svg fill="none" height="24" viewBox="0 0 24 24" width="19" xmlns="http://www.w3.org/2000/svg">
+          <g clip-path="url(#clip0_17_17330)">
+            <path
+              d="M15 1H4C2.9 1 2 1.9 2 3V16C2 16.55 2.45 17 3 17C3.55 17 4 16.55 4 16V4C4 3.45 4.45 3 5 3H15C15.55 3 16 2.55 16 2C16 1.45 15.55 1 15 1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM18 21H9C8.45 21 8 20.55 8 20V8C8 7.45 8.45 7 9 7H18C18.55 7 19 7.45 19 8V20C19 20.55 18.55 21 18 21Z"/>
+          </g>
+        </svg>
+
+        Copy
+      </button>
+
+      <button id="exampleBtn">
+        <svg fill="none" height="23" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <g clip-path="url(#clip0_17_17430)">
+            <path
+              d="M10 16H14C14.55 16 15 15.55 15 15V9.99997H16.59C17.48 9.99997 17.93 8.91997 17.3 8.28997L12.71 3.69997C12.32 3.30997 11.69 3.30997 11.3 3.69997L6.71 8.28997C6.08 8.91997 6.52 9.99997 7.41 9.99997H9V15C9 15.55 9.45 16 10 16ZM6 18H18C18.55 18 19 18.45 19 19C19 19.55 18.55 20 18 20H6C5.45 20 5 19.55 5 19C5 18.45 5.45 18 6 18Z"/>
+          </g>
+        </svg>
+
+        Load From String
+      </button>
+    </headerMiscLinks>
+  </header>
+
+  <header class="second-header">
+
+    <headerMiscLinks>
+      <button id="showTypes">Show Available Types</button>
+      <button id="showClasses">Show Available Classes</button>
+    </headerMiscLinks>
+  </header>
 </div>
 
-<div class="pre-grid-container">
-  <pre>
-    BlockMaterialClass
-    Generic = 0,
-    Metal = 1,
-    Stone = 2,
-    Wood = 3,
-    Ground = 4,
-    Tree = 5,
-    Indestructible = 6,
-    Cow = 7,
-    Sheep = 8,
-    Chicken = 9,
-    HardStone = 10,
-    EventItemStPatricks = 11,
-    Gooey = 12,
-    EventItemSummer = 13,
-    END_OF_ENUM = 14</pre>
-  <pre>
-    BlockClass
-    GroundGeneric = 0,
-    GroundSoft = 1,
-    GroundHard = 2,
-    GroundVegetation = 3,
-    GroundIndestructible = 4,
-    WeaponGeneric = 5,
-    WeaponBlade = 6,
-    WeaponPickaxe = 7,
-    WeaponGun = 8</pre>
-  <pre>
-    Block = 0,
-    BlockBackground = 1,
-    Seed = 2,
-    BlockWater = 3,
-    WearableItem = 4,
-    Weapon = 5,
-    Throwable = 6,
-    Consumable = 7,
-    Shard = 8,
-    Blueprint = 9,
-    Familiar = 10,
-    FAMFood = 11</pre>
-  <pre>
-    InventoryOrderType
-    None = 0,
-    ConsumableEvents = 1,
-    ConsumablePotions = 2,
-    ConsumableBlueParticles = 3,
-    ConsumableNetherworldScrolls = 4,
-    ConsumableDeepNetherScrolls = 5,
-    ConsumableNetherTokens = 6,
-    ConsumablePresents = 7,
-    ConsumableFossils = 8,
-    ConsumableGraffiti = 9,
-    ConsumableWireworks = 10,
-    ConsumableOrbs = 11,
-    ConsumableRecalls = 12,
-    Throwables = 13,
-    FAMFoodCookies = 14,
-    FAMFoodCandys = 15,
-    FAMFoodJellos = 16,
-    FAMFoodSandwiches = 17,
-    Familiars = 18,
-    WeaponSwords = 19,
-    WeaponAxes = 20,
-    WeaponHammers = 21,
-    WeaponSpears = 22,
-    WeaponGuns = 23,
-    WeaponShields = 24,
-    WeaponGenerics = 25,
-    WearableBasic = 26,
-    WearableBackhands = 27,
-    WearableHelmets = 28,
-    WearableHats = 29,
-    WearableHatLights = 30,
-    WearableHairs = 31,
-    WearableGlasses = 32,
-    WearableMasks = 33,
-    WearableMasksLiving = 34,
-    WearableTeeth = 35,
-    WearableMoustaches = 36,
-    WearableBeards = 37,
-    WearableGloves = 38,
-    WearableRings = 39,
-    WearableNecks = 40,
-    WearableEarrings = 41,
-    WearableContactLenses = 42,
-    WearableMagic = 43,
-    WearableCapesHooded = 44,
-    WearableCapes = 45,
-    WearableWings = 46,
-    WearableJetpacks = 47,
-    WearableBackDecorations = 48,
-    WearableTails = 49,
-    WearableShirtTops = 50,
-    WearableShirtShortSleeves = 51,
-    WearableShirtLongSleeves = 52,
-    WearableHoodies = 53,
-    WearableJackets = 54,
-    WearableOveralls = 55,
-    WearableDress = 56,
-    WearableCostumes = 57,
-    WearableArmors = 58,
-    WearablePantsShort = 59,
-    WearablePantsLong = 60,
-    WearableSkirts = 61,
-    WearableTights = 62,
-    WearableShoes = 63,
-    WearableShoesSpecial = 64,
-    Seeds = 65,
-    Waters = 66,
-    WaterQuicksands = 67,
-    WaterFogs = 68,
-    BlockJellos = 69,
-    BlockBricks = 70,
-    BlocksColored = 71,
-    BlocksFantasy = 72,
-    BlockNotes = 73,
-    Blocks = 74,
-    BlockTrapBlocks = 75,
-    BlockLockParts = 76,
-    BlockLocks = 77,
-    BackgroundWindows = 78,
-    BackgroundBricks = 79,
-    Backgrounds = 80,
-    BlockChairs = 81,
-    BlockTables = 82,
-    BlockPortals = 83,
-    BlockStorages = 84,
-    BlockSigns = 85,
-    BlockFences = 86,
-    BlockDoors = 87,
-    BlockHatches = 88,
-    BlockLights = 89,
-    BlockVegetations = 90,
-    BlockPropsFunctionals = 91,
-    BlockPropsSound = 92,
-    BlockPropsDecorations = 93,
-    BlockPlatforms = 94,
-    BlockPlatformTraps = 95,
-    BlockTrapProps = 96,
-    BlockBattleBarriers = 97,
-    BlockMedals = 98,
-    BlockFossils = 99,
-    BlockGraffiti = 100,
-    BlockButterflyCommons = 101,
-    BlockButterflyUncommons = 102,
-    BlockButterflyRares = 103,
-    BlockButterflyUltraRares = 104,
-    BlockButterflyLegendaries = 105,
-    ShardCommons = 106,
-    ShardUncommons = 107,
-    ShardRares = 108,
-    ShardUltraRares = 109,
-    ShardLegendaries = 110,
-    BlueprintOrbs = 111,
-    BlueprintSwords = 112,
-    BlueprintHats = 113,
-    BlueprintMasks = 114,
-    BlueprintGloves = 115,
-    BlueprintNecks = 116,
-    BlueprintCapes = 117,
-    BlueprintWings = 118,
-    BlueprintJetpacks = 119,
-    BlueprintShirts = 120,
-    BleprintOveralls = 121,
-    BlueprintPants = 122,
-    BlueprintShoes = 123,
-    BackgroundsKukouri = 124,
-    BlockPropsKukouri = 125,
-    BlocksKukouri = 126,
-    END_OF_THE_ENUM = 127</pre>
-</div>
+<div class="space"></div>
+
 
 <div class="filters">
-  <input type="text" id="fieldFilter" placeholder="Filter fields by name...">
+  <input id="fieldFilter" placeholder="Filter fields by name..." type="text">
 </div>
 
 <div class="container" id="fieldsContainer">
 </div>
 
 <div class="action-buttons">
-  <button id="generateBtn">Generate String</button>
-  <button id="exampleBtn">Load From String</button>
+  <button id="generateBtn">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g clip-path="url(#clip0_11_1353)">
+        <path d="M12 6V7.79C12 8.24 12.54 8.46 12.85 8.14L15.64 5.35C15.84 5.15 15.84 4.84 15.64 4.64L12.85 1.85C12.54 1.54 12 1.76 12 2.21V4C7.58 4 4 7.58 4 12C4 13.04 4.2 14.04 4.57 14.95C4.84 15.62 5.7 15.8 6.21 15.29C6.48 15.02 6.59 14.61 6.44 14.25C6.15 13.56 6 12.79 6 12C6 8.69 8.69 6 12 6ZM17.79 8.71C17.52 8.98 17.41 9.4 17.56 9.75C17.84 10.45 18 11.21 18 12C18 15.31 15.31 18 12 18V16.21C12 15.76 11.46 15.54 11.15 15.86L8.36 18.65C8.16 18.85 8.16 19.16 8.36 19.36L11.15 22.15C11.46 22.46 12 22.24 12 21.8V20C16.42 20 20 16.42 20 12C20 10.96 19.8 9.96 19.43 9.05C19.16 8.38 18.3 8.2 17.79 8.71Z"/>
+      </g>
+    </svg>
+    Generate String</button>
 </div>
 
 <div class="output-container">
-  <h3>Generated String:</h3>
+  <h3>
+    Generated String:</h3>
   <textarea id="outputString"></textarea>
-  <button id="copyBtn">Copy to Clipboard</button>
-  <p id="copyMessage" class="copy-message">Copied to clipboard!</p>
+  <p class="copy-message" id="copyMessage">Copied to clipboard!</p>
 </div>
 
 <script src="js/app.js"></script>
+<script src="js/modals.js"></script>
+
 </body>
 </html>

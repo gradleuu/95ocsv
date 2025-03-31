@@ -1,0 +1,44 @@
+
+.header-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 20px;
+  z-index: 999;
+}
+
+header {
+  width: fit-content;
+  height: 1rem;
+  padding: 20px 40px;
+  backdrop-filter: blur(30px);
+  display: flex;
+  align-items: center;
+  background-color: #09090B88;
+  border-radius: 100px;
+  border: 1px solid #27272A;
+}
+
+header unselectable {
+  margin-right: 20px;
+}
+
+header button {
+  font-family: Bricolage Grotesque, sans-serif;
+  letter-spacing: 0.1px;
+  margin: 5px;
+}
+
+headerMiscLinks,
+headerMainLinks {
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+headerMiscLinks {
+  vertical-align: middle;
+}

@@ -5,7 +5,7 @@
     "items": [
       {
         "name": "InventoryItemType",
-        "count": 41,
+        "count": 12,
         "description": "",
         "fields": [
           "Block = 0",

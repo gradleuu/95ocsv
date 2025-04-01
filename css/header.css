@@ -1,12 +1,21 @@
-
 .header-container {
   position: fixed;
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  gap: 20px;
   z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: fit-content;
+  transition: 0.3s ease;
+}
+
+@media screen and (min-width: 768px) {
+  .header-container {
+    flex-direction: row;
+    gap: 20px;
+  }
 }
 
 header {
@@ -19,6 +28,7 @@ header {
   background-color: #09090B88;
   border-radius: 100px;
   border: 1px solid #27272A;
+  transition: 0.3s ease;
 }
 
 header unselectable {
@@ -41,4 +51,53 @@ headerMainLinks {
 
 headerMiscLinks {
   vertical-align: middle;
+}
+
+@media screen and (max-width: 967px) {
+  header {
+    padding: 15px 15px;
+  }
+
+  header button {
+    font-size: 14px;
+    margin: 0px;
+  }
+
+  .logo {
+    height: 20px;
+  }
+}
+
+@media screen and (max-width: 907px) {
+  header {
+    padding: 15px 15px;
+  }
+
+  header button {
+    font-size: 14px;
+    margin: 0px;
+  }
+
+  .space {
+    margin-top: 80px;
+  }
+
+  header unselectable {
+    margin-right: 0px;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  header {
+    padding: 15px 15px;
+  }
+
+  header button {
+    font-size: 14px;
+    margin: 0px;
+  }
+
+  .space {
+    margin-top: 140px;
+  }
 }

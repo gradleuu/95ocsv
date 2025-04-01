@@ -136,8 +136,10 @@ button:hover {
   color: white;
 }
 
-.output-container h3 {
+.output-container p {
   text-align: center;
+  margin-bottom: 0px;
+  color: #777777;
 }
 
 .output-container textarea {

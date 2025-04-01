@@ -91,7 +91,7 @@ function generateClassesContent() {
     content += `
       <div class="modal-item" ${category.color ? `style="border-left: 4px solid ${categoryColor}"` : ''}>
         <h3>${category.name}</h3>
-        <p>${category.count} fields</p>
+        <p>${category.count} fields in total</p>
 
         ${category.description ?
       `<p class="item-description">${category.description}</p>` : ''

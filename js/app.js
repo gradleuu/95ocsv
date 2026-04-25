@@ -227,7 +227,8 @@ const fields = [{name: "itemID", type: "text", category: "basic"}, {
   type: "select",
   options: ["", "0", "1"],
   category: "effects"
-}, {name: "BlockMaxCountInWorld", type: "text", category: "system"}];
+}, {name: "BlockMaxCountInWorld", type: "text", category: "system"},
+   {name: "SetBlockLevelRequirement", type: "text", category: "classification"}];
 
 const fieldsContainer = document.getElementById('fieldsContainer');
 

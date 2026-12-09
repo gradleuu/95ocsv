@@ -106,6 +106,9 @@ async function createModals() {
   const types = modalConfig.types || { title: 'Types', items: [] };
   const classes = modalConfig.classes || { title: 'Classes', items: [] };
 
+  document.getElementById('showTypes').textContent = `Types (${(types.items || []).length})`;
+  document.getElementById('showClasses').textContent = `Classes (${(classes.items || []).length})`;
+
   const typesModal = createModal('typesModal', types.title || 'Types', types.description || '', types.items || []);
   const classesModal = createModal('classesModal', classes.title || 'Classes', classes.description || '', classes.items || [], true);
   document.body.append(typesModal, classesModal);

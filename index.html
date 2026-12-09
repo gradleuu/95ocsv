@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d0f11">
+  <meta name="theme-color" content="#050505">
   <meta name="description" content="A focused OCSV generator for editing and exporting item data.">
   <meta property="og:type" content="website">
   <meta property="og:author" content="95ocsv">
@@ -14,11 +14,11 @@
   <meta name="twitter:description" content="Create and edit OCSV data.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://panicl.github.io/95ocsv/img/thumbnail.png">
-  <title>OCSV Generator</title>
+  <title>95ocsv — OCSV Generator</title>
   <link rel="icon" href="img/svg/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
   <link href="css/header.css" rel="stylesheet">
   <link href="css/modals.css" rel="stylesheet">
@@ -28,27 +28,24 @@
     <div class="app-header-inner">
       <a class="brand" href="./" aria-label="95ocsv home">
         <img class="brand-mark" src="img/svg/logo.svg" alt="">
-        <span>95ocsv</span>
+        <span class="brand-trail" aria-hidden="true"><span>,</span><span>,</span><span>,</span><span>,</span><span>,</span><span>,</span><span>,</span></span>
       </a>
 
       <nav class="header-actions" aria-label="Tools">
         <button class="header-button" id="showTypes" type="button">Types</button>
         <button class="header-button" id="showClasses" type="button">Classes</button>
-        <span class="header-divider" aria-hidden="true"></span>
-        <button class="header-button" id="exampleBtn" type="button">Load</button>
-        <button class="header-button" id="clearAll" type="button">Clear</button>
+        <!--<span class="header-divider" aria-hidden="true"></span>-->
       </nav>
     </div>
   </header>
 
   <main class="workspace">
     <aside class="category-sidebar">
-      <nav class="category-nav" id="categoryNav" aria-label="Field groups"></nav>
+    <nav class="category-nav" id="categoryNav" aria-label="Field groups"></nav>
     </aside>
 
-    <section class="fields-panel" aria-labelledby="fieldsHeading">
+    <section class="fields-panel" aria-label="Fields">
       <div class="fields-toolbar">
-        <h1 id="fieldsHeading">Fields</h1>
         <label class="search-field">
           <span class="sr-only">Search fields</span>
           <input id="fieldFilter" type="search" placeholder="Search fields" autocomplete="off" spellcheck="false">
@@ -56,19 +53,41 @@
       </div>
 
       <div class="container" id="fieldsContainer"></div>
-      <p class="empty-state" id="emptyState" hidden>No matching fields.</p>
+      <p class="empty-state" id="emptyState" hidden>No fields found.</p>
     </section>
 
     <aside class="output-panel" aria-labelledby="outputHeading">
       <div class="output-heading">
-        <h2 id="outputHeading">Result</h2>
-        <button class="output-copy" id="copyBtn" type="button">Copy</button>
+        <div class="output-title">
+          <span class="result-help-wrap">
+            <button class="result-help" type="button" aria-label="About the result format" aria-describedby="resultTooltip">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <circle cx="8" cy="8" r="6.2"></circle>
+                <path d="M8 7v3.6M8 4.65v.1"></path>
+              </svg>
+            </button>
+            <span class="result-tooltip" id="resultTooltip" role="tooltip">Long lines scroll horizontally. Range fields use min-max.</span>
+          </span>
+          <h2 id="outputHeading">Result</h2>
+        </div>
+        <div class="output-actions">
+          <button class="output-action output-copy" id="copyBtn" type="button" aria-live="polite">Copy</button>
+          <button class="output-action" id="exampleBtn" type="button" aria-live="polite">Load</button>
+          <button class="output-action" id="clearAll" type="button" aria-live="polite">Clear</button>
+        </div>
       </div>
-      <textarea id="outputString" spellcheck="false" autocapitalize="off" aria-label="OCSV result"></textarea>
+      <textarea id="outputString" wrap="off" spellcheck="false" autocapitalize="off" aria-label="OCSV result"></textarea>
       <div class="output-footer">
-        <button class="generate-button" id="generateBtn" type="button">Generate</button>
-        <p class="copy-message" id="copyMessage" role="status" aria-live="polite"></p>
+        <button class="generate-button" id="generateBtn" type="button" aria-live="polite">Generate</button>
       </div>
+      <section class="changes-panel" aria-labelledby="changesHeading">
+        <div class="changes-heading">
+          <h3 id="changesHeading">Changed</h3>
+        </div>
+        <div class="changes-list" id="changedValues">
+          <p class="changes-empty">No changes</p>
+        </div>
+      </section>
     </aside>
   </main>
 

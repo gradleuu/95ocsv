@@ -1,189 +1,117 @@
-// Store the config globally
 let modalConfig = null;
 
-// Load configuration from JSON file
 async function loadModalConfig() {
   try {
     const response = await fetch('js/modals-config.json');
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
     modalConfig = await response.json();
-    return modalConfig;
   } catch (error) {
-    console.error('Error loading modal configuration:', error);
-    // Fallback to empty configuration
-    return {
-      types: { title: "Available Field Types", description: "", items: [] },
-      classes: { title: "Available Field Classes", description: "", items: [] }
+    console.error('Unable to load reference data:', error);
+    modalConfig = {
+      types: { title: 'Types', description: '', items: [] },
+      classes: { title: 'Classes', description: '', items: [] }
     };
   }
+  return modalConfig;
 }
 
-// Create modal HTML structure
-function createModal(id, title, description, content) {
-  const modalContainer = document.createElement('div');
-  modalContainer.className = 'modal-container';
-  modalContainer.id = id;
-
-  modalContainer.innerHTML = `
-    <div class="modal-overlay"></div>
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>${title}</h2>
-        <button class="modal-close">×</button>
-      </div>
-      <div class="modal-body">
-        ${description ? `<p class="modal-description">${description}</p>` : ''}
-        ${content}
-      </div>
-    </div>
-  `;
-
-  return modalContainer;
+function appendText(parent, tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = value;
+  parent.appendChild(element);
+  return element;
 }
 
-// Generate content for types modal
-function generateTypesContent() {
-  const config = modalConfig?.types || { items: [] };
-  const types = config.items || [];
+function createModalItem(item, includeImportance = false) {
+  const row = document.createElement('article');
+  row.className = 'modal-item';
+  appendText(row, 'h3', 'modal-item-name', item.name.trim());
 
-  let content = '<div class="modal-list">';
-  types.forEach(type => {
-    content += `
-      <div class="modal-item">
-        <h3>${type.name}</h3>
-        <p>${type.count} fields in total</p>
-        ${type.description ? `<p class="item-description">${type.description}</p>` : ''}
+  if (item.description) appendText(row, 'p', 'modal-item-description', item.description);
+  if (includeImportance && item.importance) {
+    const importance = document.createElement('p');
+    importance.className = 'modal-importance';
+    importance.textContent = `Importance: ${item.importance}`;
+    row.appendChild(importance);
+  }
+  if (Array.isArray(item.enum) && item.enum.length) {
+    appendText(row, 'pre', 'modal-enum', item.enum.join('\n'));
+  }
+  if (item.notes) appendText(row, 'p', 'modal-notes', item.notes);
 
-        ${type.enum ?
-      `<div class="enum">
-            <strong><pre></strong> ${type.enum.join('<br> ')}
-          </div>` : '</pre>'
-    }
+  if (Array.isArray(item.fields) && item.fields.length) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'field-list-toggle';
+    toggle.textContent = 'Show entries';
+    toggle.setAttribute('aria-expanded', 'false');
 
-        ${type.notes ?
-      `<div class="notes">
-            <em>${type.notes}</em>
-          </div>` : ''
-    }
+    const list = document.createElement('ul');
+    list.className = 'field-list';
+    list.hidden = true;
+    item.fields.forEach(value => appendText(list, 'li', '', value));
 
-        <ul class="field-list hidden">
-          ${type.fields ? type.fields.map(field => `<li>${field}</li>`).join('') : ''}
-        </ul>
-      </div>
-    `;
+    toggle.addEventListener('click', () => {
+      list.hidden = !list.hidden;
+      toggle.setAttribute('aria-expanded', String(!list.hidden));
+      toggle.textContent = list.hidden ? 'Show entries' : 'Hide entries';
+    });
+    row.append(toggle, list);
+  }
+
+  return row;
+}
+
+function createModal(id, title, description, items, includeImportance = false) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'modal-container';
+  dialog.id = id;
+  dialog.setAttribute('aria-labelledby', `${id}Title`);
+
+  const content = document.createElement('div');
+  content.className = 'modal-content';
+  const header = document.createElement('header');
+  header.className = 'modal-header';
+  const heading = appendText(header, 'h2', '', title);
+  heading.id = `${id}Title`;
+
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'modal-close';
+  close.setAttribute('aria-label', 'Close');
+  close.textContent = '×';
+  close.addEventListener('click', () => dialog.close());
+  header.appendChild(close);
+
+  const body = document.createElement('div');
+  body.className = 'modal-body';
+  if (description) appendText(body, 'p', 'modal-description', description);
+
+  const list = document.createElement('div');
+  list.className = 'modal-list';
+  items.forEach(item => list.appendChild(createModalItem(item, includeImportance)));
+  body.appendChild(list);
+  content.append(header, body);
+  dialog.appendChild(content);
+
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
   });
-  content += '</div>';
-
-  return content;
+  return dialog;
 }
 
-// Generate content for classes modal
-function generateClassesContent() {
-  const config = modalConfig?.classes || { items: [] };
-  const classes = config.items || [];
-
-  let content = '<div class="modal-list">';
-  classes.forEach(category => {
-    const categoryColor = category.color || '#777777';
-
-    content += `
-      <div class="modal-item" ${category.color ? `style="border-left: 4px solid ${categoryColor}"` : ''}>
-        <h3>${category.name}</h3>
-        <p>${category.count} fields in total</p>
-
-        ${category.description ?
-      `<p class="item-description">${category.description}</p>` : ''
-    }
-
-        ${category.importance ?
-      `<div class="importance">
-            <strong>Importance:</strong> <span class="importance-${category.importance}">${category.importance}</span>
-          </div>` : ''
-    }
-
-        <ul class="field-list hidden">
-          ${category.fields ? category.fields.map(field => `<li>${field}</li>`).join('') : ''}
-        </ul>
-      </div>
-    `;
-  });
-  content += '</div>';
-
-  return content;
-}
-
-// Create and inject modals into the document
 async function createModals() {
   await loadModalConfig();
+  const types = modalConfig.types || { title: 'Types', items: [] };
+  const classes = modalConfig.classes || { title: 'Classes', items: [] };
 
-  const typesConfig = modalConfig?.types || { title: "Available Field Types", description: "" };
-  const classesConfig = modalConfig?.classes || { title: "Available Field Classes", description: "" };
+  const typesModal = createModal('typesModal', types.title || 'Types', types.description || '', types.items || []);
+  const classesModal = createModal('classesModal', classes.title || 'Classes', classes.description || '', classes.items || [], true);
+  document.body.append(typesModal, classesModal);
 
-  const typesModal = createModal(
-    'typesModal',
-    typesConfig.title,
-    typesConfig.description,
-    generateTypesContent()
-  );
-
-  const classesModal = createModal(
-    'classesModal',
-    classesConfig.title,
-    classesConfig.description,
-    generateClassesContent()
-  );
-
-  document.body.appendChild(typesModal);
-  document.body.appendChild(classesModal);
-
-  // Add toggle functionality for field lists
-  document.querySelectorAll('.field-list-toggle').forEach(toggle => {
-    toggle.addEventListener('click', function() {
-      const fieldList = this.nextElementSibling;
-      fieldList.classList.toggle('hidden');
-      this.textContent = fieldList.classList.contains('hidden') ? 'Show fields' : 'Hide fields';
-    });
-  });
+  document.getElementById('showTypes').addEventListener('click', () => typesModal.showModal());
+  document.getElementById('showClasses').addEventListener('click', () => classesModal.showModal());
 }
 
-// Add event listeners for opening modals
-function setupModalButtons() {
-  const showTypesBtn = document.querySelector('.second-header button:first-child');
-  const showClassesBtn = document.querySelector('.second-header button:last-child');
-
-  showTypesBtn.addEventListener('click', function() {
-    document.getElementById('typesModal').classList.add('active');
-  });
-
-  showClassesBtn.addEventListener('click', function() {
-    document.getElementById('classesModal').classList.add('active');
-  });
-
-  // Add event listeners for closing modals
-  document.addEventListener('click', function(event) {
-    if (event.target.classList.contains('modal-close') || event.target.classList.contains('modal-overlay')) {
-      const modalContainer = event.target.closest('.modal-container');
-      if (modalContainer) {
-        modalContainer.classList.remove('active');
-      }
-    }
-  });
-
-  // Close modals with escape key
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-      document.querySelectorAll('.modal-container').forEach(modal => {
-        modal.classList.remove('active');
-      });
-    }
-  });
-}
-
-// Initialize modals on page load
-document.addEventListener('DOMContentLoaded', function() {
-  createModals().then(() => {
-    setupModalButtons();
-  });
-});
+document.addEventListener('DOMContentLoaded', createModals);

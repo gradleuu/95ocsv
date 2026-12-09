@@ -231,11 +231,11 @@ const fields = [{name: "itemID", type: "text", category: "basic"}, {
    {name: "SetBlockLevelRequirement", type: "text", category: "classification"}]
 
 const groups = [
-  { id: 'identity', label: 'Identity', fields: [
+  { id: 'identity', label: 'General', fields: [
     'itemID', 'itemID2', 'itemType', 'BlockClass', 'BlockCustomGroups',
     'BlockMaterialClass', 'IsSeed', 'SetBlockLevelRequirement'
   ] },
-  { id: 'inventory', label: 'Inventory', fields: [
+  { id: 'inventory', label: 'Sorting', fields: [
     'SortingLayerType', 'InventoryOrderType', 'BlockSortingOrderInLayer',
     'BlockStorageIndex', 'BlockComplexity', 'BlockMaxCountInWorld', 'ShardRarity'
   ] },
@@ -251,7 +251,7 @@ const groups = [
     'BlockDropSeedPercentage', 'BlockDropBlockPercentage', 'BlockDropGemRangeOrPercentage',
     'TreeExtraDropBlock', 'TreeExtraDropChance', 'BlockExtraDropBlock', 'BlockExtraDropChance'
   ] },
-  { id: 'appearance', label: 'Appearance', fields: [
+  { id: 'appearance', label: 'Rendering', fields: [
     'ShouldBelowSpriteUseAlternativeSprite', 'BlockParticleColor', 'TreeHSL', 'SeedHSL',
     'BlockTreeSpriteIndex', 'BlockSeedSpriteIndex', 'CanBlockBeBehindWater',
     'ShouldBlockUseSpriteAnimation', 'BlockSpriteAnimationSpeed',
@@ -262,7 +262,7 @@ const groups = [
     'ShouldBlockUseAnimalAnimation', 'HidePlayerBlock', 'SpriteAnimationLoopCount',
     'SpriteContainsAlpha', 'BlockSkinColorIndex'
   ] },
-  { id: 'gameplay', label: 'Gameplay', fields: [
+  { id: 'gameplay', label: 'Behavior', fields: [
     'HitsRequired', 'GrowthTimeInSeconds', 'BlockHandItemType', 'ToolUsableForBlock',
     'BlockRange', 'CanSitDownToBlock', 'HitBuffer', 'ShouldGiveBlockBackIntoInventory'
   ] },
@@ -279,7 +279,7 @@ const groups = [
   { id: 'effects', label: 'Effects', fields: [
     'IsBlockHot', 'IsBlockWind', 'ShouldCausePoisoned'
   ] },
-  { id: 'economy', label: 'Economy', fields: [
+  { id: 'economy', label: 'Trade', fields: [
     'IsValidForAuctionHouse', 'IsBlockTradeable', 'RecycleValue'
   ] },
   { id: 'breeding', label: 'Breeding', fields: [
@@ -292,6 +292,14 @@ const categoryNav = document.getElementById('categoryNav');
 const fieldFilter = document.getElementById('fieldFilter');
 const outputField = document.getElementById('outputString');
 const emptyState = document.getElementById('emptyState');
+const changedValues = document.getElementById('changedValues');
+const copyButton = document.getElementById('copyBtn');
+const loadButton = document.getElementById('exampleBtn');
+const clearButton = document.getElementById('clearAll');
+const generateButton = document.getElementById('generateBtn');
+const actionButtons = [copyButton, loadButton, clearButton, generateButton];
+const actionButtonLabels = new Map(actionButtons.map(button => [button, button.textContent.trim()]));
+const actionButtonTimers = new WeakMap();
 let activeGroup = 'all';
 const groupSections = new Map();
 
@@ -308,25 +316,45 @@ function createFieldControl(field) {
   group.className = 'form-group';
   group.dataset.name = field.name.toLowerCase();
 
-  const label = document.createElement('label');
-  label.htmlFor = field.name;
+  const label = document.createElement('span');
+  label.className = 'field-label';
+  label.id = `field-label-${field.name}`;
   label.textContent = field.name;
   group.appendChild(label);
 
   if (field.type === 'select') {
-    const select = document.createElement('select');
-    select.id = field.name;
-    select.name = field.name;
-    select.setAttribute('aria-label', field.name);
+    const value = document.createElement('input');
+    value.type = 'hidden';
+    value.id = field.name;
+    value.name = field.name;
+    value.value = '';
+    value.className = 'binary-value';
 
-    field.options.forEach(option => {
-      const optionElement = document.createElement('option');
-      optionElement.value = option;
-      optionElement.textContent = option === '' ? '—' : option;
-      select.appendChild(optionElement);
+    const toggle = document.createElement('div');
+    toggle.className = 'binary-toggle';
+    toggle.setAttribute('role', 'group');
+    toggle.setAttribute('aria-labelledby', label.id);
+
+    ['0', '1'].forEach(option => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'binary-option';
+      button.dataset.value = option;
+      button.setAttribute('aria-label', `${field.name}: ${option}`);
+      button.setAttribute('aria-pressed', 'false');
+      const optionLabel = document.createElement('span');
+      optionLabel.textContent = option;
+      optionLabel.setAttribute('aria-hidden', 'true');
+      button.appendChild(optionLabel);
+      button.addEventListener('click', () => {
+        value.value = value.value === option ? '' : option;
+        updateBinaryToggle(field.name);
+        updateChangedValues();
+      });
+      toggle.appendChild(button);
     });
 
-    group.appendChild(select);
+    group.append(value, toggle);
   } else if (field.type === 'range') {
     const range = document.createElement('div');
     range.className = 'range-input';
@@ -349,13 +377,24 @@ function createFieldControl(field) {
     input.type = 'text';
     input.id = field.name;
     input.name = field.name;
-    input.setAttribute('aria-label', field.name);
+    input.setAttribute('aria-labelledby', label.id);
     input.autocomplete = 'off';
     input.spellcheck = false;
     group.appendChild(input);
   }
 
   return group;
+}
+
+function updateBinaryToggle(fieldName) {
+  const value = document.getElementById(fieldName).value;
+  const group = document.getElementById(fieldName)?.parentElement;
+  const toggle = group?.querySelector('.binary-toggle');
+  if (!toggle) return;
+
+  toggle.querySelectorAll('.binary-option').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.value === value));
+  });
 }
 
 function createGroup(group) {
@@ -420,33 +459,70 @@ function updateFieldVisibility() {
   emptyState.hidden = visible !== 0;
 }
 
-function setMessage(message) {
-  const element = document.getElementById('copyMessage');
-  element.textContent = message;
-  if (message) {
-    window.clearTimeout(setMessage.timeout);
-    setMessage.timeout = window.setTimeout(() => { element.textContent = ''; }, 1600);
+function readFieldValue(field) {
+  if (field.type === 'range') {
+    const min = document.getElementById(`${field.name}Min`).value;
+    const max = document.getElementById(`${field.name}Max`).value;
+    return min || max ? `${min}-${max}` : '';
+  }
+  return document.getElementById(field.name).value;
+}
+
+function updateChangedValues() {
+  const changed = fields
+    .map(field => ({ name: field.name, value: readFieldValue(field) }))
+    .filter(field => field.value !== '');
+
+  changedValues.replaceChildren();
+  if (!changed.length) {
+    const empty = document.createElement('p');
+    empty.className = 'changes-empty';
+    empty.textContent = 'No changes';
+    changedValues.appendChild(empty);
+    return;
+  }
+
+  changed.forEach(field => {
+    const row = document.createElement('div');
+    row.className = 'change-row';
+    const name = document.createElement('span');
+    name.className = 'change-name';
+    name.textContent = field.name;
+    const value = document.createElement('span');
+    value.className = 'change-value';
+    value.textContent = field.value;
+    row.append(name, value);
+    changedValues.appendChild(row);
+  });
+}
+
+function setActionFeedback(button, label, state = '') {
+  window.clearTimeout(actionButtonTimers.get(button));
+  button.textContent = label;
+  button.classList.toggle('is-success', state === 'success');
+  button.classList.toggle('is-error', state === 'error');
+
+  if (label !== actionButtonLabels.get(button)) {
+    const timer = window.setTimeout(() => {
+      button.textContent = actionButtonLabels.get(button);
+      button.classList.remove('is-success', 'is-error');
+      actionButtonTimers.delete(button);
+    }, 1500);
+    actionButtonTimers.set(button, timer);
   }
 }
 
 function generateString() {
-  const values = fields.map(field => {
-    if (field.type === 'range') {
-      const min = document.getElementById(`${field.name}Min`).value;
-      const max = document.getElementById(`${field.name}Max`).value;
-      return min || max ? `${min}-${max}` : '';
-    }
-    return document.getElementById(field.name).value;
-  });
-  outputField.value = values.join(',');
-  setMessage('Generated');
+  outputField.value = fields.map(readFieldValue).join(',');
+  updateChangedValues();
+  setActionFeedback(generateButton, 'Generated!', 'success');
 }
 
 function loadFromString() {
   const value = outputField.value.trim();
   if (!value) {
     outputField.focus();
-    setMessage('Result is empty');
+    setActionFeedback(loadButton, 'Empty', 'error');
     return;
   }
 
@@ -458,13 +534,15 @@ function loadFromString() {
       document.getElementById(`${field.name}Min`).value = parts.length === 2 ? parts[0] : '';
       document.getElementById(`${field.name}Max`).value = parts.length === 2 ? parts[1] : '';
     } else if (field.type === 'select') {
-      const select = document.getElementById(field.name);
-      select.value = Array.from(select.options).some(option => option.value === fieldValue) ? fieldValue : '';
+      const valueField = document.getElementById(field.name);
+      valueField.value = field.options.includes(fieldValue) ? fieldValue : '';
+      updateBinaryToggle(field.name);
     } else {
       document.getElementById(field.name).value = fieldValue;
     }
   });
-  setMessage('Loaded');
+  updateChangedValues();
+  setActionFeedback(loadButton, 'Loaded!', 'success');
 }
 
 function clearAll() {
@@ -474,16 +552,18 @@ function clearAll() {
       document.getElementById(`${field.name}Max`).value = '';
     } else {
       document.getElementById(field.name).value = '';
+      if (field.type === 'select') updateBinaryToggle(field.name);
     }
   });
   outputField.value = '';
-  setMessage('');
+  updateChangedValues();
+  setActionFeedback(copyButton, actionButtonLabels.get(copyButton));
+  setActionFeedback(clearButton, 'Cleared!', 'success');
 }
 
 async function copyResult() {
   if (!outputField.value) {
-    outputField.focus();
-    setMessage('Nothing to copy');
+    setActionFeedback(copyButton, 'Empty', 'error');
     return;
   }
 
@@ -496,9 +576,9 @@ async function copyResult() {
       if (!document.execCommand('copy')) throw new Error('Copy failed');
       outputField.setSelectionRange(0, 0);
     }
-    setMessage('Copied');
+    setActionFeedback(copyButton, 'Copied!', 'success');
   } catch (error) {
-    setMessage('Copy failed');
+    setActionFeedback(copyButton, 'Failed', 'error');
     console.error('Unable to copy OCSV result:', error);
   }
 }
@@ -506,7 +586,9 @@ async function copyResult() {
 groups.forEach(createGroup);
 createNavigation();
 updateFieldVisibility();
+updateChangedValues();
 fieldFilter.addEventListener('input', updateFieldVisibility);
+fieldsContainer.addEventListener('input', updateChangedValues);
 categoryNav.addEventListener('click', event => {
   const button = event.target.closest('.category-button');
   if (!button) return;
@@ -514,6 +596,6 @@ categoryNav.addEventListener('click', event => {
   updateFieldVisibility();
 });
 document.getElementById('generateBtn').addEventListener('click', generateString);
-document.getElementById('copyBtn').addEventListener('click', copyResult);
+copyButton.addEventListener('click', copyResult);
 document.getElementById('clearAll').addEventListener('click', clearAll);
 document.getElementById('exampleBtn').addEventListener('click', loadFromString);

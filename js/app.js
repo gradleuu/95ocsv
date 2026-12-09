@@ -228,170 +228,292 @@ const fields = [{name: "itemID", type: "text", category: "basic"}, {
   options: ["", "0", "1"],
   category: "effects"
 }, {name: "BlockMaxCountInWorld", type: "text", category: "system"},
-   {name: "SetBlockLevelRequirement", type: "text", category: "classification"}];
+   {name: "SetBlockLevelRequirement", type: "text", category: "classification"}]
+
+const groups = [
+  { id: 'identity', label: 'Identity', fields: [
+    'itemID', 'itemID2', 'itemType', 'BlockClass', 'BlockCustomGroups',
+    'BlockMaterialClass', 'IsSeed', 'SetBlockLevelRequirement'
+  ] },
+  { id: 'inventory', label: 'Inventory', fields: [
+    'SortingLayerType', 'InventoryOrderType', 'BlockSortingOrderInLayer',
+    'BlockStorageIndex', 'BlockComplexity', 'BlockMaxCountInWorld', 'ShardRarity'
+  ] },
+  { id: 'physics', label: 'Physics', fields: [
+    'DoesBlockHaveCollider', 'BlockColliderOneWay', 'BlockGroundDamping', 'BlockRunSpeed',
+    'BlockGravity', 'BlockMaxFallVelocity', 'BlockAirResistance', 'BlockJumpHeight',
+    'BlockJumpHeight60FPS', 'IsBlockTrampolin', 'IsBlockSpring', 'IsBlockPinball',
+    'BlockBounceForce', 'BlockBounceForce60FPS', 'IsBlockSwimming', 'PlayerJumpModeForBlock',
+    'IsBlockElastic'
+  ] },
+  { id: 'drops', label: 'Drops', fields: [
+    'TreeDropSeedPercentage', 'TreeDropBlockRange', 'TreeDropGemRange',
+    'BlockDropSeedPercentage', 'BlockDropBlockPercentage', 'BlockDropGemRangeOrPercentage',
+    'TreeExtraDropBlock', 'TreeExtraDropChance', 'BlockExtraDropBlock', 'BlockExtraDropChance'
+  ] },
+  { id: 'appearance', label: 'Appearance', fields: [
+    'ShouldBelowSpriteUseAlternativeSprite', 'BlockParticleColor', 'TreeHSL', 'SeedHSL',
+    'BlockTreeSpriteIndex', 'BlockSeedSpriteIndex', 'CanBlockBeBehindWater',
+    'ShouldBlockUseSpriteAnimation', 'BlockSpriteAnimationSpeed',
+    'ShouldBlockUseEffectSpriteAnimation', 'BlockEffectSpriteAnimationSpeed',
+    'ShouldBlockUseLight', 'BlockLightSpriteAnimationType', 'BlockHitEffectOffsetX',
+    'BlockHitEffectOffsetY', 'OffsetAnimationSpeedX', 'OffsetAnimationSpeedY',
+    'NewBlockAnimationOn', 'BlockFadeInOutEffect', 'BlockEffectSpriteAnimationType',
+    'ShouldBlockUseAnimalAnimation', 'HidePlayerBlock', 'SpriteAnimationLoopCount',
+    'SpriteContainsAlpha', 'BlockSkinColorIndex'
+  ] },
+  { id: 'gameplay', label: 'Gameplay', fields: [
+    'HitsRequired', 'GrowthTimeInSeconds', 'BlockHandItemType', 'ToolUsableForBlock',
+    'BlockRange', 'CanSitDownToBlock', 'HitBuffer', 'ShouldGiveBlockBackIntoInventory'
+  ] },
+  { id: 'interaction', label: 'Interaction', fields: [
+    'ShowButtonWhenPlayerIsNearEnough', 'ShowButtonWhenPlayerIsNearEnoughDistance',
+    'BlockDirection'
+  ] },
+  { id: 'combat', label: 'Combat', fields: [
+    'HitForce', 'BattleDamage', 'Armor', 'CritChance'
+  ] },
+  { id: 'elements', label: 'Elements', fields: [
+    'FireElement', 'WaterElement', 'EarthElement', 'AirElement', 'LightElement', 'DarkElement'
+  ] },
+  { id: 'effects', label: 'Effects', fields: [
+    'IsBlockHot', 'IsBlockWind', 'ShouldCausePoisoned'
+  ] },
+  { id: 'economy', label: 'Economy', fields: [
+    'IsValidForAuctionHouse', 'IsBlockTradeable', 'RecycleValue'
+  ] },
+  { id: 'breeding', label: 'Breeding', fields: [
+    'FirstCrossBreedingPart', 'CrossBreeding'
+  ] }
+];
 
 const fieldsContainer = document.getElementById('fieldsContainer');
+const categoryNav = document.getElementById('categoryNav');
+const fieldFilter = document.getElementById('fieldFilter');
+const outputField = document.getElementById('outputString');
+const emptyState = document.getElementById('emptyState');
+let activeGroup = 'all';
+const groupSections = new Map();
 
-fields.forEach(field => {
-  const formGroup = document.createElement('div');
-  formGroup.className = `form-group ${field.category}`;
-  formGroup.dataset.name = field.name.toLowerCase();
+const groupedNames = groups.flatMap(group => group.fields);
+const fieldNames = fields.map(field => field.name);
+const missingFields = fieldNames.filter(name => !groupedNames.includes(name));
+const duplicateFields = groupedNames.filter((name, index) => groupedNames.indexOf(name) !== index);
+if (missingFields.length || duplicateFields.length) {
+  throw new Error(`Invalid field groups. Missing: ${missingFields.join(', ')}. Duplicates: ${duplicateFields.join(', ')}`);
+}
+
+function createFieldControl(field) {
+  const group = document.createElement('div');
+  group.className = 'form-group';
+  group.dataset.name = field.name.toLowerCase();
 
   const label = document.createElement('label');
+  label.htmlFor = field.name;
   label.textContent = field.name;
-  label.setAttribute('for', field.name);
-  formGroup.appendChild(label);
+  group.appendChild(label);
 
   if (field.type === 'select') {
     const select = document.createElement('select');
     select.id = field.name;
     select.name = field.name;
+    select.setAttribute('aria-label', field.name);
 
     field.options.forEach(option => {
       const optionElement = document.createElement('option');
       optionElement.value = option;
-      optionElement.textContent = option === '' ? 'Empty' : option;
+      optionElement.textContent = option === '' ? '—' : option;
       select.appendChild(optionElement);
     });
 
-    formGroup.appendChild(select);
+    group.appendChild(select);
   } else if (field.type === 'range') {
-    const rangeDiv = document.createElement('div');
-    rangeDiv.className = 'range-input';
+    const range = document.createElement('div');
+    range.className = 'range-input';
 
-    const minInput = document.createElement('input');
-    minInput.type = 'text';
-    minInput.id = `${field.name}Min`;
-    minInput.name = `${field.name}Min`;
-    minInput.placeholder = 'Min';
+    ['Min', 'Max'].forEach(part => {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = `${field.name}${part}`;
+      input.name = `${field.name}${part}`;
+      input.placeholder = part;
+      input.setAttribute('aria-label', `${field.name} ${part.toLowerCase()}`);
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      range.appendChild(input);
+    });
 
-    const maxInput = document.createElement('input');
-    maxInput.type = 'text';
-    maxInput.id = `${field.name}Max`;
-    maxInput.name = `${field.name}Max`;
-    maxInput.placeholder = 'Max';
-
-    rangeDiv.appendChild(minInput);
-    rangeDiv.appendChild(maxInput);
-    formGroup.appendChild(rangeDiv);
+    group.appendChild(range);
   } else {
     const input = document.createElement('input');
     input.type = 'text';
     input.id = field.name;
     input.name = field.name;
-    formGroup.appendChild(input);
+    input.setAttribute('aria-label', field.name);
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    group.appendChild(input);
   }
 
-  fieldsContainer.appendChild(formGroup);
-});
+  return group;
+}
 
-document.getElementById('generateBtn').addEventListener('click', function () {
-  const values = [];
+function createGroup(group) {
+  const section = document.createElement('section');
+  section.className = 'field-section';
+  section.dataset.group = group.id;
+  section.setAttribute('aria-labelledby', `group-${group.id}`);
 
-  fields.forEach(field => {
-    if (field.type === 'range') {
-      const minValue = document.getElementById(`${field.name}Min`).value || '';
-      const maxValue = document.getElementById(`${field.name}Max`).value || '';
+  const heading = document.createElement('h2');
+  heading.className = 'group-heading';
+  heading.id = `group-${group.id}`;
+  heading.textContent = group.label;
 
-      if (minValue || maxValue) {
-        values.push(`${minValue}-${maxValue}`);
-      } else {
-        values.push('');
-      }
-    } else {
-      const value = document.getElementById(field.name).value;
-      values.push(value);
-    }
+  const grid = document.createElement('div');
+  grid.className = 'category-fields';
+  const groupFields = new Set(group.fields);
+  fields.filter(field => groupFields.has(field.name)).forEach(field => {
+    grid.appendChild(createFieldControl(field));
   });
 
-  const outputString = values.join(',');
-  document.getElementById('outputString').value = outputString;
-});
+  section.append(heading, grid);
+  fieldsContainer.appendChild(section);
+  groupSections.set(group.id, section);
+}
 
-document.getElementById('copyBtn').addEventListener('click', function () {
-  const outputField = document.getElementById('outputString');
-  outputField.select();
-  document.execCommand('copy');
+function createNavigation() {
+  const items = [{ id: 'all', label: 'All' }, ...groups.map(group => ({ id: group.id, label: group.label }))];
 
-  const copyMessage = document.getElementById('copyMessage');
-  copyMessage.style.display = 'block';
+  items.forEach(item => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'category-button';
+    button.dataset.group = item.id;
+    button.textContent = item.label;
+    button.setAttribute('aria-pressed', String(item.id === activeGroup));
+    categoryNav.appendChild(button);
+  });
+}
 
-  setTimeout(() => {
-    copyMessage.style.display = 'none';
-  }, 2000);
-});
+function updateFieldVisibility() {
+  const query = fieldFilter.value.trim().toLowerCase();
+  let visible = 0;
 
-document.getElementById('clearAll').addEventListener('click', function () {
+  groups.forEach(group => {
+    const section = groupSections.get(group.id);
+    const selected = activeGroup === 'all' || activeGroup === group.id;
+    let groupVisible = 0;
+
+    section.querySelectorAll('.form-group').forEach(fieldGroup => {
+      const matches = selected && fieldGroup.dataset.name.includes(query);
+      fieldGroup.hidden = !matches;
+      if (matches) groupVisible += 1;
+    });
+
+    section.hidden = groupVisible === 0;
+    visible += groupVisible;
+  });
+
+  categoryNav.querySelectorAll('.category-button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.group === activeGroup));
+  });
+  emptyState.hidden = visible !== 0;
+}
+
+function setMessage(message) {
+  const element = document.getElementById('copyMessage');
+  element.textContent = message;
+  if (message) {
+    window.clearTimeout(setMessage.timeout);
+    setMessage.timeout = window.setTimeout(() => { element.textContent = ''; }, 1600);
+  }
+}
+
+function generateString() {
+  const values = fields.map(field => {
+    if (field.type === 'range') {
+      const min = document.getElementById(`${field.name}Min`).value;
+      const max = document.getElementById(`${field.name}Max`).value;
+      return min || max ? `${min}-${max}` : '';
+    }
+    return document.getElementById(field.name).value;
+  });
+  outputField.value = values.join(',');
+  setMessage('Generated');
+}
+
+function loadFromString() {
+  const value = outputField.value.trim();
+  if (!value) {
+    outputField.focus();
+    setMessage('Result is empty');
+    return;
+  }
+
+  const values = value.split(',');
+  fields.forEach((field, index) => {
+    const fieldValue = values[index] ?? '';
+    if (field.type === 'range') {
+      const parts = fieldValue.split('-');
+      document.getElementById(`${field.name}Min`).value = parts.length === 2 ? parts[0] : '';
+      document.getElementById(`${field.name}Max`).value = parts.length === 2 ? parts[1] : '';
+    } else if (field.type === 'select') {
+      const select = document.getElementById(field.name);
+      select.value = Array.from(select.options).some(option => option.value === fieldValue) ? fieldValue : '';
+    } else {
+      document.getElementById(field.name).value = fieldValue;
+    }
+  });
+  setMessage('Loaded');
+}
+
+function clearAll() {
   fields.forEach(field => {
     if (field.type === 'range') {
       document.getElementById(`${field.name}Min`).value = '';
       document.getElementById(`${field.name}Max`).value = '';
-    } else if (field.type === 'select') {
-      document.getElementById(field.name).selectedIndex = 0;
     } else {
       document.getElementById(field.name).value = '';
     }
   });
-  document.getElementById('outputString').value = '';
-});
+  outputField.value = '';
+  setMessage('');
+}
 
-document.getElementById('fieldFilter').addEventListener('input', function (e) {
-  const filter = e.target.value.toLowerCase();
-
-  document.querySelectorAll('.form-group').forEach(group => {
-    const fieldName = group.dataset.name;
-
-    if (fieldName.includes(filter)) {
-      group.style.display = 'block';
-    } else {
-      group.style.display = 'none';
-    }
-  });
-});
-
-function loadFromString() {
-  const inputString = document.getElementById('outputString').value.trim();
-
-  if (!inputString) {
-    alert('The output string is empty. Please enter a comma-separated string first.');
+async function copyResult() {
+  if (!outputField.value) {
+    outputField.focus();
+    setMessage('Nothing to copy');
     return;
   }
 
-  const values = inputString.split(',');
-
-  fields.forEach((field, index) => {
-    if (index < values.length) {
-      const value = values[index];
-
-      if (field.type === 'range') {
-        const rangeParts = value.split('-');
-        if (rangeParts.length === 2) {
-          document.getElementById(`${field.name}Min`).value = rangeParts[0];
-          document.getElementById(`${field.name}Max`).value = rangeParts[1];
-        } else {
-          document.getElementById(`${field.name}Min`).value = '';
-          document.getElementById(`${field.name}Max`).value = '';
-        }
-      } else if (field.type === 'select') {
-        const selectElement = document.getElementById(field.name);
-
-        const optionExists = Array.from(selectElement.options).some(option => option.value === value);
-
-        if (optionExists) {
-          selectElement.value = value;
-        } else {
-          selectElement.selectedIndex = 0;
-        }
-      } else {
-        document.getElementById(field.name).value = value;
-      }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(outputField.value);
+    } else {
+      outputField.focus();
+      outputField.select();
+      if (!document.execCommand('copy')) throw new Error('Copy failed');
+      outputField.setSelectionRange(0, 0);
     }
-  });
+    setMessage('Copied');
+  } catch (error) {
+    setMessage('Copy failed');
+    console.error('Unable to copy OCSV result:', error);
+  }
 }
 
-document.getElementById('exampleBtn').addEventListener('click', loadFromString);
-
-window.addEventListener('DOMContentLoaded', () => {
-  const exampleBtn = document.getElementById('exampleBtn');
-  exampleBtn.textContent = 'Load From String';
+groups.forEach(createGroup);
+createNavigation();
+updateFieldVisibility();
+fieldFilter.addEventListener('input', updateFieldVisibility);
+categoryNav.addEventListener('click', event => {
+  const button = event.target.closest('.category-button');
+  if (!button) return;
+  activeGroup = button.dataset.group;
+  updateFieldVisibility();
 });
+document.getElementById('generateBtn').addEventListener('click', generateString);
+document.getElementById('copyBtn').addEventListener('click', copyResult);
+document.getElementById('clearAll').addEventListener('click', clearAll);
+document.getElementById('exampleBtn').addEventListener('click', loadFromString);
